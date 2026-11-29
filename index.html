@@ -451,7 +451,15 @@
             },
             ghoul: {
                 titulo: 'TINY GHOUL PIXEL SIEGE',
-                url: './tinyghoul/index.html'
+                url: './tinyghoul/index.html',
+                // se o arquivo do jogo foi enviado com outro nome/lugar, o portal tenta estes antes de desistir
+                alt: [
+                    './tinyghoul/jogo_do_zombie.html',
+                    './jogo_do_zombie.html',
+                    './tinyghoul.html',
+                    './tinyghoul/tinyghoul.html',
+                    './ghoul/index.html'
+                ]
             }
         };
 
@@ -1610,10 +1618,17 @@ function drawBugPanicPreview(ctx, t) {
             sfx.select();
 
             const isLocalFile = location.protocol === 'file:';
-            const exists = isLocalFile ? true : await checkGameFileExists(cfg.url);
-            if (!exists) {
+            let gameUrl = null;
+            if (isLocalFile) {
+                gameUrl = cfg.url;
+            } else {
+                for (const candidate of [cfg.url, ...(cfg.alt || [])]) {
+                    if (await checkGameFileExists(candidate)) { gameUrl = candidate; break; }
+                }
+            }
+            if (!gameUrl) {
                 folderAlertBanner.innerHTML = `
-                    ⚠️ <strong>TESTE DO PORTAL:</strong> O jogo <strong>${cfg.titulo}</strong> vai abrir a partir da pasta <strong>${cfg.url}</strong> assim que você colocar as pastas no GitHub Pages seguindo o esquema abaixo!
+                    ⚠️ <strong>NÃO ACHEI O JOGO:</strong> <strong>${cfg.titulo}</strong>. O portal procurou em <strong>${cfg.url}</strong> e esse arquivo não existe no site. Envie o jogo para o repositório com o nome <strong>index.html</strong> dentro dessa pasta, seguindo o esquema abaixo. Depois de enviar, o GitHub Pages leva cerca de 1 minuto para atualizar (aperte Ctrl+F5).
                 `;
                 folderAlertBanner.classList.remove('hidden');
                 folderModal.classList.remove('hidden');
@@ -1623,7 +1638,7 @@ function drawBugPanicPreview(ctx, t) {
 
             history.pushState({ apoloGameOpen: true }, '', '#jogando');
 
-            runnerIframe.src = cfg.url;
+            runnerIframe.src = gameUrl;
             runnerModal.classList.remove('hidden');
             runnerModal.classList.add('flex');
         }
