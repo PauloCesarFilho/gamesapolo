@@ -8,11 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-
-
-
-    <link rel="manifest" href="./manifest.json">
-    <meta name="theme-color" content="#080808">
+   
 
     <style>
         * {
@@ -1796,19 +1792,6 @@ function drawBugPanicPreview(ctx, t) {
             requestAnimationFrame(animatePortal);
         }
         window.onload = () => requestAnimationFrame(animatePortal);
-
-
-<!-- Registro do Service Worker -->
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./service-worker.js')
-      .catch(error => {
-        console.error('Erro ao registrar Service Worker:', error);
-      });
-  });
-
-
-
     </script>
 </body>
 </html>
