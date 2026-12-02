@@ -1799,7 +1799,6 @@ function drawBugPanicPreview(ctx, t) {
 
 
 <!-- Registro do Service Worker -->
-<script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./service-worker.js')
@@ -1807,8 +1806,9 @@ if ('serviceWorker' in navigator) {
         console.error('Erro ao registrar Service Worker:', error);
       });
   });
-}
-</script>
+
+
+
     </script>
 </body>
 </html>
