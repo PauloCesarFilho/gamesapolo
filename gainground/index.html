@@ -28,16 +28,22 @@
     abertura ou use arremesso por cima;
   - 30 mapas, 3 chefes (OGRO REI no 10, LICHE no 20, DRAGAO NEGRO no 30).
 
-  RANKING ONLINE: Firebase Firestore (REST) — mesmo projeto Firebase
+  MOBILE: joystick virtual flutuante na metade esquerda da tela
+  (estilo Brawl Stars, resposta imediata) + botao ATACAR com tiro
+  continuo ao segurar; tela cheia responsiva em RETRATO e PAISAGEM,
+  com os controles nas margens (nunca por cima do cenario).
+
+RANKING ONLINE: Firebase Firestore (REST) — mesmo projeto Firebase
   dos outros jogos (gamesapolo-d52b5), colecao propria
   "gainground_scores". Sem internet cai para ranking LOCAL.
 ============================================================ -->
 <style>
 *{box-sizing:border-box;margin:0;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;background:#000;overflow:hidden;touch-action:none;font-family:'Press Start 2P',monospace;color:#fff}
-body{display:flex;align-items:center;justify-content:center}
-#box{position:relative;background:#000;box-shadow:0 0 0 2px #2a3a6b}
-#box::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:5;background:repeating-linear-gradient(transparent 0 2px,rgba(0,0,0,.12) 2px 3px)}
+body{position:fixed;inset:0;width:100%;height:100%}
+#box{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 50%,#0a1026 0%,#000 72%)}
+#stage{position:absolute;background:#000;box-shadow:0 0 0 2px #2a3a6b;overflow:hidden;z-index:1}
+#stage::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:5;background:repeating-linear-gradient(transparent 0 2px,rgba(0,0,0,.12) 2px 3px)}
 canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
 #ui{position:absolute;inset:0;pointer-events:none}
 .scr{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:.8em;padding:1em;text-align:center;background:rgba(0,0,10,.86);pointer-events:auto}
@@ -154,15 +160,38 @@ input.err{--bd:#ff4d4d;animation:shk .2s steps(2) 2}
 #s-over #fs{font-size:.85em;color:#ffe89a;text-shadow:.12em .12em 0 #3a2400}
 #s-over #ostats{color:#c8b48f}
 @media (prefers-reduced-motion:reduce){.mi.cur::before{animation:none}}
-/* ====== botao ATACAR (toque) — so aparece jogando ====== */
-#fire{--bd:var(--gold);position:absolute;right:.7em;bottom:.9em;width:4.4em;height:4.4em;display:none;z-index:3;pointer-events:auto;
-  background:#0a0f22;border:0;padding:0;cursor:pointer;image-rendering:pixelated;
-  box-shadow:0 -.14em 0 0 var(--bd),0 .14em 0 0 var(--bd),-.14em 0 0 0 var(--bd),.14em 0 0 0 var(--bd),inset 0 -.2em 0 0 rgba(0,0,0,.55)}
+/* ====== CONTROLES MOBILE (estilo Brawl Stars) ====== */
+#fire{position:absolute;display:none;z-index:7;pointer-events:auto;touch-action:none;outline:0;border-radius:50%;
+  border:3px solid #ffd23f;padding:0;cursor:pointer;
+  background:radial-gradient(circle at 50% 36%,#2c4ca0 0 52%,#0c1430 100%);
+  box-shadow:0 0 0 2px #000,0 4px 14px rgba(0,0,0,.6),inset 0 -6px 0 rgba(0,0,0,.3),inset 0 3px 0 rgba(220,240,255,.25)}
 #fire.on{display:flex;align-items:center;justify-content:center}
-#fire:active{background:#274090;transform:translateY(.12em)}
-#fire img{width:66%;height:66%;image-rendering:pixelated;pointer-events:none}
+#fire:active{background:radial-gradient(circle at 50% 36%,#3a5cc0 0 52%,#13204a 100%);transform:scale(.96)}
+#fire img{width:64%;height:64%;image-rendering:pixelated;pointer-events:none;filter:drop-shadow(2px 2px 0 rgba(0,0,0,.45))}
+#fire::before{content:'';position:absolute;inset:-9px;border-radius:50%;pointer-events:none;
+  background:conic-gradient(rgba(255,224,120,.75) calc(var(--cd,0)*1turn),transparent 0)}
+#joy{position:absolute;left:0;top:0;z-index:6;pointer-events:none;display:none;opacity:.3}
+#joy.on{display:block}
+#joy.live{opacity:.95;transition:none}
+#joy.rest{transition:transform .16s cubic-bezier(.2,.7,.3,1.2),opacity .12s}
+#joy.rest #joy-knob{transition:transform .16s cubic-bezier(.2,.7,.3,1.2)}
+#joy-ring{position:absolute;border-radius:50%;background:rgba(6,10,26,.42);border:3px solid rgba(255,210,63,.6);
+  box-shadow:0 0 0 2px rgba(0,0,0,.55),inset 0 0 0 3px rgba(90,100,120,.35)}
+#joy-ring::before{content:'';position:absolute;inset:13%;border-radius:50%;border:2px dashed rgba(143,163,200,.3)}
+#joy-knob{position:absolute;border-radius:50%;background:radial-gradient(circle at 50% 35%,#ffe89a,#ffb703 72%);
+  border:3px solid #8a5a12;box-shadow:0 3px 8px rgba(0,0,0,.55),inset 0 -4px 0 rgba(138,90,18,.5),inset 0 3px 0 rgba(255,248,208,.6)}
+#pauseB{position:absolute;display:none;z-index:7;background:none;border:0;padding:0;cursor:pointer;touch-action:none;outline:0}
+#pauseB.on{display:block}
+#pauseB:active{background:rgba(255,210,63,.22)}
+#deck{position:absolute;left:0;right:0;bottom:0;display:none;z-index:2;pointer-events:none;
+  background:linear-gradient(180deg,rgba(16,24,54,.5) 0%,rgba(2,4,12,.9) 100%);
+  border-top:2px solid #2a3a6b;box-shadow:0 -2px 0 #000,inset 0 2px 0 rgba(0,0,0,.45)}
+#deck.on{display:block}
+#safe{position:absolute;visibility:hidden;pointer-events:none;width:0;height:0;
+  padding-top:env(safe-area-inset-top,0px);padding-right:env(safe-area-inset-right,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px)}
 </style></head><body>
-<div id="box"><canvas id="c"></canvas><div id="ui">
+<div id="box"><div id="stage"><canvas id="c"></canvas><div id="ui">
 
 <section id="s-title" class="scr on"><canvas id="bg" width="240" height="320"></canvas><img id="logo-img" alt="TINY GAIN GROUND"><div id="hi"></div>
 <div id="tag">30 MAPAS &middot; 20 HEROIS &middot; RESGATE SUA TROPA</div>
@@ -204,9 +233,15 @@ input.err{--bd:#ff4d4d;animation:shk .2s steps(2) 2}
 <section id="s-rank" class="scr"><h2>RANKING GLOBAL</h2><ol id="list"></ol>
 <div id="note"></div><button class="btn" data-go="title">VOLTAR</button></section>
 
+</div>
+</div>
+<div id="joy" aria-hidden="true"><div id="joy-ring"></div><div id="joy-knob"></div></div>
+<div id="deck" aria-hidden="true"></div>
+<button id="pauseB" aria-label="PAUSA" tabindex="-1"></button>
 <button id="fire" aria-label="ATACAR"><img id="fire-img" alt="ATACAR"></button>
-
-</div></div>
+<div id="safe" aria-hidden="true"></div>
+</div>
+</body></html>
 <script>
 'use strict';
 const W=240,H=320,TILE=16,MW=15,MH=18,MAPY=24,MAPH=288,
@@ -1127,14 +1162,12 @@ function upd(dt){
     if(k1){dx=((K.d||(!A&&K.ArrowRight))?1:0)-((K.a||(!A&&K.ArrowLeft))?1:0);dy=((K.s||(!A&&K.ArrowDown))?1:0)-((K.w||(!A&&K.ArrowUp))?1:0)}
     else{const i=(G.net==='host'&&net.in)||{};dx=i.mx||0;dy=i.my||0} /* jogador 2 = convidado online */
     const sp=p.c.spd;
-    if(k1&&tp){
-      const ddx=tp.cx-tp.ox,ddy=tp.cy-tp.oy,d=Math.hypot(ddx,ddy);
-      if(d>(tp.touch?1:2)){
-        const f=tp.touch?1:Math.min(1,d/10);
-        moveEnt(p,(ddx/d)*sp*f*dt,(ddy/d)*sp*f*dt,!!p.c.water);
+    if(k1&&tp&&tp.on){
+      if(tp.mag>0){
+        moveEnt(p,tp.nx*sp*tp.mag*dt,tp.ny*sp*tp.mag*dt,!!p.c.water);
         p.moving=true;
-        p.fx=ddx/d;p.fy=ddy/d;
-        if(Math.abs(ddx)>.3)p.face=ddx>0?1:-1;
+        p.fx=tp.nx;p.fy=tp.ny;
+        if(Math.abs(tp.nx)>.3)p.face=tp.nx>0?1:-1;
       }else p.moving=false;
     }else if(dx||dy){
       const n=Math.hypot(dx,dy);
@@ -1150,6 +1183,7 @@ function upd(dt){
     if(p.cd>0)p.cd-=dt;
     if(p.cast>0)p.cast-=dt;
     if(p.buf>0){p.buf-=dt;if(p.cd<=0){fire(p);p.cd=p.c.rate;p.buf=0}}
+    if(k1&&fireHeld)shoot(p); /* segurar o BOTAO ATACAR = tiro continuo, sem delay */
     /* porta de saida */
     if(Math.hypot(p.x-G.exit.px,p.y-G.exit.py)<17){heroExit(p);continue}
   }
@@ -1164,6 +1198,14 @@ function draw(){
   g.fillStyle='#000';g.fillRect(0,0,W,H);
   if(G.state==='title')return;
   if(G.grid){syncSel();drawScene();if(G.state==='play'||G.state==='pause'||G.state==='select')drawHUD()}
+  cdRing();
+}
+/* anel de recarga em volta do botao ATACAR (feedback visual fluido) */
+let _cdv=-1;
+function cdRing(){
+  const p=G.ps&&G.ps[0];
+  const v=(G.state==='play'&&p&&G.net!=='guest'&&p.cd>0)?Math.min(1,p.cd/(p.c.rate||.3)):0;
+  if(Math.abs(v-_cdv)>.02||(v===0)!==(_cdv===0)){_cdv=v;fireBtn.style.setProperty('--cd',v.toFixed(2))}
 }
 function drawScene(){
   g.save();
@@ -1442,7 +1484,7 @@ function drawHUD(){
   g.font='5px '+PIXF;g.textBaseline='top';
   g.textAlign='left';g.fillStyle='#5f7396';
   const hint=sel?'CIMA/BAIXO ROLA · TOQUE/ENTER ENTRA':G.hintT>0?
-    (G.map===1?'MOVA: WASD/SETAS OU ARRASTE · ATACAR: ESPACO/J OU BOTAO':
+    (G.map===1?'MOVA: JOYSTICK/WASD · ATACAR: BOTAO/ESPACO':
      'TOQUE A MINIATURA · LEVE-A ATE A PORTA PARA SALVA-LA'):
     G.mapName+' · '+G.theme.name;
   g.fillText(hint,3,H-7);
@@ -1491,20 +1533,14 @@ function drawHUD(){
     g.font='7px '+PIXF;g.fillStyle='#7ac74f';
     g.fillText('PONTOS: '+pad(G.score),W/2,MAPY+140);
   }
-  /* joystick do mouse */
-  if(tp&&!tp.touch&&G.state==='play'){
-    g.globalAlpha=.3;g.strokeStyle='#ffd23f';g.lineWidth=1;
-    g.beginPath();g.arc(tp.ox,tp.oy+MAPY,18,0,TAU);g.stroke();
-    g.globalAlpha=.55;g.fillStyle='#ffd23f';
-    g.beginPath();g.arc(tp.cx,tp.cy+MAPY,4,0,TAU);g.fill();
-    g.globalAlpha=1;
-  }
 }
 /* ====== TELAS ====== */
 function show(s){
   G.state=s;musicSync();
   $$('.scr').forEach(e=>e.classList.toggle('on',e.id==='s-'+s));
   $('#fire').classList.toggle('on',s==='play');
+  $('#pauseB').classList.toggle('on',s==='play');
+  $('#joy').classList.toggle('on',s==='play');
   if(s==='title'){syncCont();refreshRecord()}
 }
 function newCampaign(){resetSeats();
@@ -1531,7 +1567,7 @@ function syncSel(){const h=!(S[0].ch&&(G.state==='play'||G.state==='select'));if
 function openSelect(msg,n=0){ /* painel no canto; o mundo so congela se ninguem esta em campo */
   const sd=S[n];sd.on=true;sd.ch=true;
   $$('.scr').forEach(e=>e.classList.remove('on'));
-  if(!PL().length){G.state='select';$('#fire').classList.remove('on')}
+  if(!PL().length){G.state='select';['#fire','#pauseB','#joy'].forEach(s=>$(s).classList.remove('on'))}
   if(!G.avail.includes(sd.id))sd.id=G.avail[0]||G.roster[0];
   if(n===0)G.selMsg=msg||'ESCOLHA O HEROI';
   musicSync();snd(400,.06);
@@ -1836,7 +1872,7 @@ function onSnap(v){
 }
 function guestInput(){
   let dx=((K.d||K.ArrowRight)?1:0)-((K.a||K.ArrowLeft)?1:0),dy=((K.s||K.ArrowDown)?1:0)-((K.w||K.ArrowUp)?1:0);
-  if(tp){const ddx=tp.cx-tp.ox,ddy=tp.cy-tp.oy,d=Math.hypot(ddx,ddy);if(d>(tp.touch?1:2)){const f=tp.touch?1:Math.min(1,d/10);dx=ddx/d*f;dy=ddy/d*f}}
+  if(tp&&tp.on&&tp.mag>0){dx=tp.nx*tp.mag;dy=tp.ny*tp.mag}
   const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m}
   return [r1(dx),r1(dy)];
 }
@@ -1849,6 +1885,8 @@ function guestFrame(dt){
   for(const b of G.bullets){b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt}
   for(const a of G.arcs)a.t=Math.min(a.dur,a.t+dt);
   if(!DB||!net.code)return;
+  if(fireHeld&&G.state==='play'){const rt=(((S[0].id&&CH[S[0].id])||{}).rate||.45)*1000,tn=performance.now();
+    if(tn-guestFireT>=rt){guestFireT=tn;net.fc=(net.fc||0)+1;net.force=1}}
   const [mx,my]=G.state==='play'?guestInput():[0,0],msg={mx,my,fc:net.fc||0,pk:net.pk||null},sg=JSON.stringify(msg),now=performance.now();
   if(net.force||(sg!==net.sg&&now-(net.ts||0)>70)||now-(net.ts||0)>500){net.force=0;net.sg=sg;net.ts=now;DB.set(net.code+'/in',msg)}
 }
@@ -1892,11 +1930,24 @@ addEventListener('keydown',e=>{
   }
 });
 addEventListener('keyup',e=>{K[e.key.length>1?e.key:e.key.toLowerCase()]=0});
-/* ====== ENTRADA: ARRASTE PARA MOVER (igual aos outros games) ====== */
-let movePtrId=null,tp=null,fireHeld=false;
-const inScr=e=>!!(e.target.closest&&e.target.closest('.scr,#fire'));
-/* botao ATACAR: segure para repetir */
-const fireBtn=$('#fire');
+/* ====== ENTRADA: JOYSTICK VIRTUAL (estilo Brawl Stars) + BOTAO ATACAR ======
+   - Toque em QUALQUER lugar da metade esquerda da tela: o joystick
+     "flutuante" nasce onde o dedo pousou (resposta instantanea, zero delay);
+   - Botao ATACAR (segurar = tiro continuo no ritmo do heroi);
+   - Mouse no desktop: arraste em qualquer lugar = joystick analogico;
+   - Teclado continua igual (WASD/setas + ESPACO/J). */
+let movePtrId=null,tp=null,fireHeld=false,guestFireT=0;
+const joyEl=$('#joy'),joyRing=$('#joy-ring'),joyKnob=$('#joy-knob'),pauseBtn=$('#pauseB'),fireBtn=$('#fire');
+const inScr=e=>!!(e.target.closest&&e.target.closest('.scr,#fire,#pauseB,#s-select'));
+/* --- visual do joystick (DOM, posicionado em px de tela real) --- */
+let joyR=56,joyKD=52,REST={x:80,y:80};
+function joyAt(bx,by,dx,dy){
+  joyEl.style.transform='translate('+bx+'px,'+by+'px)';
+  joyKnob.style.transform='translate('+dx+'px,'+dy+'px)';
+}
+function joyLive(){joyEl.classList.add('live');joyEl.classList.remove('rest')}
+function joyRest(){joyEl.classList.remove('live');joyEl.classList.add('rest');joyAt(REST.x,REST.y,0,0)}
+/* botao ATACAR: toque dispara NA HORA; segurar = tiro continuo */
 $('#fire-img').src=scaled(mk([
 "....s....","....s....","....s....","....s....","....s....",
 ".ddddddd.","....d....","....d....","...ddd..."],{s:'#e8f0ff',d:'#c9a04a'}),3).toDataURL();
@@ -1909,30 +1960,49 @@ fireBtn.addEventListener('pointerdown',e=>{
 });
 ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>
   fireBtn.addEventListener(ev,()=>{fireHeld=false}));
+/* pausa: botao transparente sobre as barrinhas do canto sup. direito */
+pauseBtn.addEventListener('pointerdown',e=>{
+  e.preventDefault();e.stopPropagation();
+  if(G.state==='play'){show('pause');snd(500,.05)}
+});
+/* --- joystick flutuante: pointerdown na metade esquerda --- */
 addEventListener('pointerdown',e=>{
   if(inScr(e))return;
+  if(G.state!=='play')return;
   const r=cv.getBoundingClientRect(),
         cx=(e.clientX-r.left)/r.width*W,cy=(e.clientY-r.top)/r.height*H;
-  if(G.state==='play'){
-    if(cx>=W-18&&cy<=24){show('pause');snd(500,.05);return}
-    if(movePtrId===null){
-      movePtrId=e.pointerId;
-      tp={ox:cx,oy:cy,cx,cy,touch:e.pointerType!=='mouse'};
-    }
-  }
-});
+  if(cx>=W-24&&cy<=26){show('pause');snd(500,.05);return}
+  if(movePtrId!==null)return;
+  const touch=e.pointerType!=='mouse';
+  if(touch&&e.clientX>innerWidth*.52)return; /* direita = atacar · esquerda = mover */
+  let bx=e.clientX,by=e.clientY;
+  if(touch){bx=clamp(bx,joyR+6,innerWidth*.5);by=clamp(by,joyR+6,innerHeight-joyR-6)}
+  movePtrId=e.pointerId;
+  tp={on:1,touch,bx,by,kx:bx,ky:by,nx:0,ny:0,mag:0};
+  joyLive();joyAt(bx,by,0,0);
+  if(touch)e.preventDefault();
+},{passive:false});
 addEventListener('pointermove',e=>{
-  if(e.pointerId!==movePtrId||!tp||G.state!=='play')return;
-  const r=cv.getBoundingClientRect();
-  tp.cx=(e.clientX-r.left)/r.width*W;tp.cy=(e.clientY-r.top)/r.height*H;
-  const dx=tp.cx-tp.ox,dy=tp.cy-tp.oy,d=Math.hypot(dx,dy),MAXR=tp.touch?3.5:18;
-  if(d>MAXR){tp.ox=tp.cx-dx/d*MAXR;tp.oy=tp.cy-dy/d*MAXR}
-});
-function endPtr(e){if(e.pointerId===movePtrId){movePtrId=null;tp=null}}
+  if(e.pointerId!==movePtrId||!tp)return;
+  const dx=e.clientX-tp.bx,dy=e.clientY-tp.by,d=Math.hypot(dx,dy),max=tp.touch?joyR:joyR*1.25;
+  if(d<7){tp.nx=tp.ny=tp.mag=0;joyAt(tp.bx,tp.by,0,0);return}
+  const nd=Math.min(d,max);
+  let nx=dx/d,ny=dy/d;
+  /* encaixa nas 8 direcoes quando esta perto (precisao em corredores) */
+  const ang=Math.atan2(ny,nx),sn=Math.round(ang/(Math.PI/4))*(Math.PI/4);
+  if(Math.abs(ang-sn)<.23){nx=Math.cos(sn);ny=Math.sin(sn)}
+  tp.nx=nx;tp.ny=ny;
+  tp.mag=tp.touch?clamp((nd-7)/(max-7),0,1):clamp(nd/30,0,1);
+  joyAt(tp.bx,tp.by,nx*nd,ny*nd);
+},{passive:true});
+function endPtr(e){
+  if(e.pointerId===movePtrId){movePtrId=null;tp=null;joyRest()}
+}
 addEventListener('pointerup',endPtr);
 addEventListener('pointercancel',endPtr);
 document.addEventListener('touchmove',e=>{if(!(e.target.closest&&e.target.closest('#list')||e.target.closest('#sel-doors')))e.preventDefault()},{passive:false});
-addEventListener('blur',()=>{fireHeld=false;if(G.state==='play'&&!G.net)show('pause')});
+document.addEventListener('gesturestart',e=>e.preventDefault());
+addEventListener('blur',()=>{fireHeld=false;movePtrId=null;tp=null;joyRest();if(G.state==='play'&&!G.net)show('pause')});
 document.getElementById('box').addEventListener('contextmenu',e=>e.preventDefault());
 /* ====== LOGO ====== */
 function mkLogo(){
@@ -2097,18 +2167,65 @@ function titleBG(){
   frame();
   setInterval(()=>{if(G.state==='title'||G.state==='rank')frame()},110);
 }
-/* ====== ESCALA RESPONSIVA ====== */
+/* ====== LAYOUT RESPONSIVO: tela cheia em RETRATO e PAISAGEM ======
+   O jogo ocupa o maximo possivel (a escala nunca e arredondada para baixo
+   e a resolucao interna acompanha os pixels reais do aparelho). O que
+   sobra de tela vira a "margem" dos controles: em retrato, um deck
+   inferior para joystick + ATACAR; em paisagem, as colunas laterais.
+   Assim os controles nunca tapam o cenario. */
+const stageEl=$('#stage'),safeEl=$('#safe'),deckEl=$('#deck');
 function rs(){
-  const sz=Math.min(innerWidth/W,innerHeight/H);
-  const k=sz>=2?Math.floor(sz*2)/2:sz;
-  const nrs=COARSE?clamp(Math.ceil(k*(window.devicePixelRatio||1)),2,4):1;
-  if(nrs!==RS){RS=nrs;cv.width=W*RS;cv.height=H*RS;g.imageSmoothingEnabled=false}
-  const b=document.getElementById('box');
-  b.style.width=W*k+'px';
-  b.style.height=H*k+'px';
-  b.style.fontSize=k*7+'px';
+  const vw=innerWidth,vh=innerHeight,dpr=window.devicePixelRatio||1;
+  const k=Math.min(vw/W,vh/H); /* escala maxima que cabe — SEM arredondar p/ baixo */
+  const nrs=clamp(Math.round(W*k*dpr)/W,1,6); /* resolucao interna ~ pixels reais */
+  if(Math.abs(nrs-RS)>.02){RS=nrs;cv.width=Math.round(W*RS);cv.height=Math.round(H*RS);g.imageSmoothingEnabled=false}
+  const sw=W*k,sh=H*k,cs=getComputedStyle(safeEl),
+        S={t:parseFloat(cs.paddingTop)||0,b:parseFloat(cs.paddingBottom)||0,l:parseFloat(cs.paddingLeft)||0,r:parseFloat(cs.paddingRight)||0},
+        port=vh>=vw,D=clamp(Math.min(vw,vh)*.22,84,150); /* diametro do botao ATACAR */
+  joyR=clamp(Math.min(vw,vh)*.14,44,68);joyKD=joyR*.92;
+  /* palco do jogo (area 240x320 ampliada ao maximo) */
+  const bandX=(vw-sw)/2,availB=vh-sh-S.t-S.b; /* sobra vertical real (fora dos insets) */
+  let deck=0;
+  if(port&&availB>=D+30)deck=Math.min(availB,D+56);
+  const sx=(vw-sw)/2,sy=S.t+((vh-S.b-deck-S.t)-sh)/2;
+  stageEl.style.left=sx+'px';stageEl.style.top=sy+'px';
+  stageEl.style.width=sw+'px';stageEl.style.height=sh+'px';
+  stageEl.style.fontSize=(k*7)+'px';
+  /* controles: deck dedicado (retrato) · margens laterais (paisagem) ·
+     ou sobrepostos aos cantos quando a tela e quase do mesmo aspecto */
+  let jx,jy,fx,fy;
+  if(port&&deck>0){ /* retrato: deck inferior dedicado (posicao natural do polegar) */
+    deckEl.classList.add('on');
+    deckEl.style.height=deck+'px';
+    jx=S.l+D/2+22;fx=vw-S.r-D/2-22;
+    jy=fy=vh-S.b-D/2-10;
+  }else if(!port&&bandX>=D*.62+14){ /* paisagem: colunas laterais */
+    deckEl.classList.remove('on');
+    jx=S.l+Math.max(bandX*.5,D*.5+10);fx=vw-S.r-Math.max(bandX*.5,D*.5+10);
+    jy=fy=vh-S.b-D/2-20;
+  }else{ /* tela com aspecto parecido com o jogo: controles nos cantos */
+    deckEl.classList.remove('on');
+    jx=sx+D*.75+6;fx=sx+sw-D*.75-6;
+    jy=fy=sy+sh-D*.75-6;
+  }
+  fireBtn.style.width=fireBtn.style.height=D+'px';
+  fireBtn.style.left=(fx-D/2)+'px';fireBtn.style.top=(fy-D/2)+'px';
+  joyRing.style.width=joyRing.style.height=(joyR*2)+'px';
+  joyRing.style.left=joyRing.style.top=(-joyR)+'px';
+  joyKnob.style.width=joyKnob.style.height=joyKD+'px';
+  joyKnob.style.left=joyKnob.style.top=(-joyKD/2)+'px';
+  REST={x:jx,y:jy};
+  if(!(tp&&tp.on))joyRest();
+  /* pausa: cantinho sup. direito do jogo (sobre as barrinhas ja desenhadas) */
+  const pw=Math.max(40,Math.min(24*k,120)),ph=Math.max(44,Math.min(28*k,140));
+  pauseBtn.style.width=pw+'px';pauseBtn.style.height=ph+'px';
+  pauseBtn.style.left=(sx+sw-pw-2)+'px';pauseBtn.style.top=(sy+2)+'px';
 }
-addEventListener('resize',rs);
+let rsQ=false;
+const qrs=()=>{if(!rsQ){rsQ=true;requestAnimationFrame(()=>{rsQ=false;rs()})}};
+addEventListener('resize',qrs);
+addEventListener('orientationchange',()=>{qrs();setTimeout(qrs,150)});
+if(window.visualViewport)visualViewport.addEventListener('resize',qrs);
 /* ====== LOOP ====== */
 let raf=0,last=0;
 function loop(ts){
