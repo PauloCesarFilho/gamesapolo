@@ -28,10 +28,14 @@
     abertura ou use arremesso por cima;
   - 30 mapas, 3 chefes (OGRO REI no 10, LICHE no 20, DRAGAO NEGRO no 30).
 
-  MOBILE: joystick virtual flutuante na metade esquerda da tela
-  (estilo Brawl Stars, resposta imediata) + botao ATACAR com tiro
-  continuo ao segurar; tela cheia responsiva em RETRATO e PAISAGEM,
-  com os controles nas margens (nunca por cima do cenario).
+  MOBILE: palco = TELE INTEIRA (menus e selecao ocupam tudo); o jogo
+  240x320 fica centrado e ampliado ao maximo, e as faixas que sobram
+  viram a moldura dos controles. Joystick virtual flutuante na metade
+  esquerda (estilo Brawl Stars, resposta imediata) + botao ATACAR com
+  tiro continuo ao segurar. Selecao de heroi com barra TOUCH:
+  setas < > rolam o time (segurar = rolar rapido) e CONFIRMAR entra.
+  Ao comecar o jogo pede FULLSCREEN e trava RETRATO no Android/Chrome
+  (iPhone ignora e segue normal). Teclado continua igual.
 
 RANKING ONLINE: Firebase Firestore (REST) — mesmo projeto Firebase
   dos outros jogos (gamesapolo-d52b5), colecao propria
@@ -42,7 +46,11 @@ RANKING ONLINE: Firebase Firestore (REST) — mesmo projeto Firebase
 html,body{height:100%;background:#000;overflow:hidden;touch-action:none;font-family:'Press Start 2P',monospace;color:#fff}
 body{position:fixed;inset:0;width:100%;height:100%}
 #box{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 50%,#0a1026 0%,#000 72%)}
-#stage{position:absolute;background:#000;box-shadow:0 0 0 2px #2a3a6b;overflow:hidden;z-index:1}
+#stage{position:absolute;overflow:hidden;z-index:1;
+  background:
+   repeating-linear-gradient(45deg,rgba(42,58,107,.10) 0 2px,transparent 2px 14px),
+   radial-gradient(ellipse at 50% 42%,#0e1735 0%,#05070f 55%,#02030a 100%)}
+#c{position:absolute;box-shadow:0 0 0 2px #2a3a6b,0 0 34px rgba(30,60,140,.5)}
 #stage::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:5;background:repeating-linear-gradient(transparent 0 2px,rgba(0,0,0,.12) 2px 3px)}
 canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
 #ui{position:absolute;inset:0;pointer-events:none}
@@ -94,7 +102,7 @@ input:focus{--bd:var(--gold)}
 input.err{--bd:#ff4d4d;animation:shk .2s steps(2) 2}
 @keyframes shk{50%{transform:translateX(.3em)}}
 /* ===== selecao de heroi ===== */
-#s-select{position:absolute;inset:0;z-index:2;pointer-events:none;--p:calc(1em/7)}
+#s-select{position:absolute;inset:0;z-index:2;pointer-events:none}
 #s-select[hidden]{display:none}
 #s-lobby{justify-content:center;gap:.9em}
 #lb-t{font-size:.9em;color:var(--gold)}
@@ -105,10 +113,15 @@ input.err{--bd:#ff4d4d;animation:shk .2s steps(2) 2}
 #lb-lbl,#lb-lbl2,#lb-sub{font-size:.5em;color:var(--txt2);text-align:center;line-height:1.8}
 #lb-in{font:inherit;font-size:1.2em;width:5.5em;text-align:center;text-transform:uppercase;letter-spacing:.2em;background:#0a0e22;color:var(--cream);border:0;padding:.4em;box-shadow:0 0 0 .14em var(--steel);outline:0}
 #lb-msg{font-size:.5em;min-height:1.6em;text-align:center}
-#s-select button{position:absolute;background:none;border:0;padding:0;margin:0;cursor:pointer;pointer-events:auto}
-#sel-up{left:calc(var(--p)*39);top:calc(var(--p)*252);width:calc(var(--p)*26);height:calc(var(--p)*14)}
-#sel-dn{left:calc(var(--p)*39);top:calc(var(--p)*278);width:calc(var(--p)*26);height:calc(var(--p)*14)}
-#sel-go{left:calc(var(--p)*3);top:calc(var(--p)*252);width:calc(var(--p)*34);height:calc(var(--p)*58)}
+#selbar{position:absolute;left:0;right:0;bottom:env(safe-area-inset-bottom,0px);z-index:3;display:flex;gap:.55em;align-items:stretch;padding:.55em .6em;pointer-events:auto;
+  background:linear-gradient(180deg,rgba(2,4,12,0) 0%,rgba(2,4,12,.94) 30%,#02040c 100%)}
+#selbar .sb{font:inherit;font-size:1em;min-height:max(44px,3.2em);padding:.3em .8em;color:var(--cream);background:#04060e;border:0;cursor:pointer;pointer-events:auto;flex:0 0 auto;
+  box-shadow:0 -.14em 0 0 var(--steel),0 .14em 0 0 var(--steel),-.14em 0 0 0 var(--steel),.14em 0 0 0 var(--steel),inset 0 -.22em 0 0 rgba(0,0,0,.55)}
+#selbar .sb:active{background:#0a1224}
+#selbar .sb.arrow{font-size:1.5em;padding:.1em .5em;color:var(--gold)}
+#selbar .sb.go{flex:1 1 auto;background:#274090;color:#fdf6d8;text-shadow:.1em .1em 0 #10205a;
+  box-shadow:0 -.14em 0 0 var(--gold),0 .14em 0 0 var(--gold),-.14em 0 0 0 var(--gold),.14em 0 0 0 var(--gold),inset 0 -.22em 0 0 rgba(6,18,66,.6),inset 0 .14em 0 0 rgba(220,240,255,.25)}
+#selbar .sb.go:active{background:#1c3270}
 .card{--bd:var(--dk);display:flex;align-items:center;gap:.7em;font:inherit;color:var(--cream);background:#04060e;border:0;padding:.6em .7em;margin:.14em 0;cursor:pointer;text-align:left;width:100%;
   box-shadow:0 -.14em 0 0 var(--bd),0 .14em 0 0 var(--bd),-.14em 0 0 0 var(--bd),.14em 0 0 0 var(--bd)}
 .card:hover{--bd:var(--gold);background:#0a1224}
@@ -165,24 +178,23 @@ input.err{--bd:#ff4d4d;animation:shk .2s steps(2) 2}
 @media (prefers-reduced-motion:reduce){.mi.cur::before{animation:none}}
 /* ====== CONTROLES MOBILE (estilo Brawl Stars) ====== */
 #fire{position:absolute;display:none;z-index:7;pointer-events:auto;touch-action:none;outline:0;border-radius:50%;
-  border:3px solid #ffd23f;padding:0;cursor:pointer;
-  background:radial-gradient(circle at 50% 36%,#2c4ca0 0 52%,#0c1430 100%);
-  box-shadow:0 0 0 2px #000,0 4px 14px rgba(0,0,0,.6),inset 0 -6px 0 rgba(0,0,0,.3),inset 0 3px 0 rgba(220,240,255,.25)}
+  border:5px solid #ffe23f;padding:0;cursor:pointer;
+  background:rgba(4,6,16,.30);
+  box-shadow:0 0 0 2px rgba(0,0,0,.45)}
 #fire.on{display:flex;align-items:center;justify-content:center}
-#fire:active{background:radial-gradient(circle at 50% 36%,#3a5cc0 0 52%,#13204a 100%);transform:scale(.96)}
-#fire img{width:64%;height:64%;image-rendering:pixelated;pointer-events:none;filter:drop-shadow(2px 2px 0 rgba(0,0,0,.45))}
+#fire:active{background:rgba(255,226,63,.25);transform:scale(.96)}
+#fire img{width:64%;height:64%;image-rendering:pixelated;pointer-events:none;filter:drop-shadow(2px 2px 0 rgba(0,0,0,.55)) drop-shadow(0 0 7px rgba(255,226,63,.55))}
 #fire::before{content:'';position:absolute;inset:-9px;border-radius:50%;pointer-events:none;
   background:conic-gradient(rgba(255,224,120,.75) calc(var(--cd,0)*1turn),transparent 0)}
-#joy{position:absolute;left:0;top:0;z-index:6;pointer-events:none;display:none;opacity:.3}
+#joy{position:absolute;left:0;top:0;z-index:6;pointer-events:none;display:none;opacity:.5}
 #joy.on{display:block}
-#joy.live{opacity:.95;transition:none}
+#joy.live{opacity:1;transition:none}
 #joy.rest{transition:transform .16s cubic-bezier(.2,.7,.3,1.2),opacity .12s}
 #joy.rest #joy-knob{transition:transform .16s cubic-bezier(.2,.7,.3,1.2)}
-#joy-ring{position:absolute;border-radius:50%;background:rgba(6,10,26,.42);border:3px solid rgba(255,210,63,.6);
-  box-shadow:0 0 0 2px rgba(0,0,0,.55),inset 0 0 0 3px rgba(90,100,120,.35)}
-#joy-ring::before{content:'';position:absolute;inset:13%;border-radius:50%;border:2px dashed rgba(143,163,200,.3)}
-#joy-knob{position:absolute;border-radius:50%;background:radial-gradient(circle at 50% 35%,#ffe89a,#ffb703 72%);
-  border:3px solid #8a5a12;box-shadow:0 3px 8px rgba(0,0,0,.55),inset 0 -4px 0 rgba(138,90,18,.5),inset 0 3px 0 rgba(255,248,208,.6)}
+#joy-ring{position:absolute;border-radius:50%;background:rgba(4,6,16,.18);border:5px solid #ffe23f;
+  box-shadow:0 0 0 2px rgba(0,0,0,.4)}
+#joy-knob{position:absolute;border-radius:50%;background:rgba(255,232,150,.45);
+  border:4px solid #ffe23f;box-shadow:0 0 0 2px rgba(0,0,0,.35),inset 0 0 10px rgba(255,248,208,.35)}
 #pauseB{position:absolute;display:none;z-index:7;background:none;border:0;padding:0;cursor:pointer;touch-action:none;outline:0}
 #pauseB.on{display:block}
 #pauseB:active{background:rgba(255,210,63,.22)}
@@ -198,7 +210,7 @@ input.err{--bd:#ff4d4d;animation:shk .2s steps(2) 2}
 
 <section id="s-title" class="scr on"><canvas id="bg" width="240" height="320"></canvas><img id="logo-img" alt="TINY GAIN GROUND"><div id="hi"></div>
 <div id="tag">30 MAPAS &middot; 20 HEROIS &middot; RESGATE SUA TROPA</div>
-<div id="vtag"><b>V2</b> &middot; EDICAO MOBILE</div>
+<div id="vtag"><b>V4</b> &middot; EDICAO MOBILE</div>
 <div id="menu">
 <button class="mi cur" data-act="play">1 JOGADOR</button>
 <button class="mi" data-act="two">2 JOGADORES</button>
@@ -213,7 +225,11 @@ input.err{--bd:#ff4d4d;animation:shk .2s steps(2) 2}
 <div id="lb-wait" hidden><div id="lb-lbl">CODIGO DA SALA</div><div id="lb-code"></div><div id="lb-sub">PASSE O CODIGO PARA SEU AMIGO<br>AGUARDANDO ENTRAR...</div><button class="mi" id="lb-cancel">CANCELAR</button></div>
 <div id="lb-jn" hidden><div id="lb-lbl2">DIGITE O CODIGO</div><input id="lb-in" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="mi" id="lb-go">ENTRAR</button><button class="mi" id="lb-cancel2">VOLTAR</button></div>
 <div id="lb-msg"></div></section>
-<section id="s-select" hidden><button id="sel-up" tabindex="-1" aria-label="ANTERIOR"></button><button id="sel-dn" tabindex="-1" aria-label="PROXIMO"></button><button id="sel-go" tabindex="-1" aria-label="ENTRAR"></button></section>
+<section id="s-select" hidden><div id="selbar">
+<button class="sb arrow" id="sel-prev" aria-label="ANTERIOR">&lt;</button>
+<button class="sb go" id="sel-go">CONFIRMAR</button>
+<button class="sb arrow" id="sel-next" aria-label="PROXIMO">&gt;</button>
+</div></section>
 
 <section id="s-pause" class="scr"><h2>PAUSA</h2>
 <button class="btn pri" data-go="play">CONTINUAR</button>
@@ -1487,7 +1503,7 @@ function drawHUD(){
   g.fillStyle='#2a3a6b';g.fillRect(0,H-8,W,1);
   g.font='5px '+PIXF;g.textBaseline='top';
   g.textAlign='left';g.fillStyle='#5f7396';
-  const hint=sel?'CIMA/BAIXO ROLA · TOQUE/ENTER ENTRA':G.hintT>0?
+  const hint=sel?'TOQUE NAS SETAS · CONFIRMAR PARA JOGAR':G.hintT>0?
     (G.map===1?'MOVA: JOYSTICK/WASD · ATACAR: BOTAO/ESPACO':
      'TOQUE A MINIATURA · LEVE-A ATE A PORTA PARA SALVA-LA'):
     G.mapName+' · '+G.theme.name;
@@ -1567,7 +1583,7 @@ function continueGame(){
   }catch(e){}
 }
 const selBox=$('#s-select');
-function syncSel(){const h=!(S[0].ch&&(G.state==='play'||G.state==='select'));if(selBox.hidden!==h)selBox.hidden=h}
+function syncSel(){const h=!(S[0].ch&&(G.state==='play'||G.state==='select'));if(selBox.hidden!==h){selBox.hidden=h;qrs()}}
 function openSelect(msg,n=0){ /* painel no canto; o mundo so congela se ninguem esta em campo */
   const sd=S[n];sd.on=true;sd.ch=true;
   $$('.scr').forEach(e=>e.classList.remove('on'));
@@ -1591,9 +1607,34 @@ function seatKeys(k,rep){ /* 1 tiro por toque: tecla segurada nao repete */
   if(S[0].ch){if(fk&&!rep)pickSeat(0);else if(u1)moveSel(-1,0);else if(d1)moveSel(1,0)}
   else if(fk&&!rep&&p0&&G.state==='play')shoot(p0);
 }
-$('#sel-up').onclick=()=>moveSel(-1,0);$('#sel-dn').onclick=()=>moveSel(1,0);
-$('#sel-go').onclick=()=>pickSeat(0);
-$$('#s-select button').forEach(b=>b.addEventListener('mousedown',e=>e.preventDefault()));
+/* ====== tela cheia de verdade: ao entrar no jogo pede FULLSCREEN e trava
+   RETRATO (suportado no Android/Chrome; iPhone/iPad Safari ignora e segue normal) ====== */
+function goFS(){
+  try{
+    const d=document.documentElement;
+    if(!document.fullscreenElement&&d.requestFullscreen){
+      d.requestFullscreen().then(()=>{
+        if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('portrait').catch(()=>{});
+      }).catch(()=>{});
+    }
+  }catch(e){}
+}
+document.addEventListener('fullscreenchange',()=>qrs());
+/* barra de selecao TOUCH: toque = 1 passo; segurar a seta rola o time inteiro */
+function selHold(el,fn){
+  let t1=0,t2=0;
+  const stop=()=>{clearTimeout(t1);clearInterval(t2)};
+  el.addEventListener('pointerdown',e=>{
+    e.preventDefault();e.stopPropagation();fn();
+    stop();t1=setTimeout(()=>{t2=setInterval(fn,125)},380);
+  });
+  ['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,stop));
+}
+selHold($('#sel-prev'),()=>moveSel(-1,0));
+selHold($('#sel-next'),()=>moveSel(1,0));
+$('#sel-go').addEventListener('pointerdown',e=>{
+  e.preventDefault();e.stopPropagation();goFS();pickSeat(0);
+});
 function pickChar(id,n=0){
   if(!S[n].ch||!id)return;
   const i=G.avail.indexOf(id);if(i<0)return;
@@ -1706,7 +1747,7 @@ $('#nm').oninput=e=>{
   e.target.classList.remove('err');
 };
 $('#nm').onkeydown=e=>{if(e.key==='Enter')$('#send').click()};
-$('#again').onclick=()=>{if(G.net){netLeave();show('title')}else newCampaign()};
+$('#again').onclick=()=>{if(G.net){netLeave();show('title')}else{goFS();newCampaign()}};
 async function openRank(me,score){
   show('rank');
   const ul=$('#list');
@@ -1755,14 +1796,14 @@ async function refreshRecord(){
 $$('.mi').forEach(b=>{
   b.onclick=()=>{
     const a=b.dataset.act;
-    if(a==='play'){netLeave();newCampaign()}
-    else if(a==='two'){snd(500,.05);openLobby()}
-    else if(a==='cont'){netLeave();continueGame()}
+    if(a==='play'){goFS();netLeave();newCampaign()}
+    else if(a==='two'){snd(500,.05);goFS();openLobby()}
+    else if(a==='cont'){goFS();netLeave();continueGame()}
     else if(a==='rank'){snd(500,.05);openRank()}
     else if(a==='snd')toggleMute();
   };
 });
-$$('[data-go]').forEach(b=>b.onclick=()=>{snd(400,.06);show(b.dataset.go)});
+$$('[data-go]').forEach(b=>b.onclick=()=>{snd(400,.06);if(b.dataset.go==='play')goFS();show(b.dataset.go)});
 $('[data-act="quit"]').onclick=()=>{netLeave();snd(400,.06);show('title')};
 /* ====== ONLINE: sala com codigo (Firebase Realtime Database) ======
    O ANFITRIAO roda o jogo inteiro e publica um "retrato" ~13x/s; o CONVIDADO so desenha e envia seus controles. */
@@ -1894,9 +1935,9 @@ function guestFrame(dt){
   const [mx,my]=G.state==='play'?guestInput():[0,0],msg={mx,my,fc:net.fc||0,pk:net.pk||null},sg=JSON.stringify(msg),now=performance.now();
   if(net.force||(sg!==net.sg&&now-(net.ts||0)>70)||now-(net.ts||0)>500){net.force=0;net.sg=sg;net.ts=now;DB.set(net.code+'/in',msg)}
 }
-lb('lb-create').onclick=createRoom;
+lb('lb-create').onclick=()=>{goFS();createRoom()};
 lb('lb-join').onclick=()=>{lbShow('lb-jn');netStatus('');lb('lb-in').value='';lb('lb-in').focus()};
-lb('lb-go').onclick=()=>joinRoom(lb('lb-in').value);
+lb('lb-go').onclick=()=>{goFS();joinRoom(lb('lb-in').value)};
 lb('lb-in').addEventListener('keydown',e=>{if(e.key==='Enter')joinRoom(lb('lb-in').value)});
 lb('lb-back').onclick=()=>{snd(400,.06);show('title')};
 lb('lb-cancel').onclick=()=>{netLeave();lbShow('lb-main');netStatus('')};
@@ -2171,13 +2212,13 @@ function titleBG(){
   frame();
   setInterval(()=>{if(G.state==='title'||G.state==='rank')frame()},110);
 }
-/* ====== LAYOUT RESPONSIVO: tela cheia em RETRATO e PAISAGEM ======
-   O jogo ocupa o maximo possivel (a escala nunca e arredondada para baixo
-   e a resolucao interna acompanha os pixels reais do aparelho). O que
-   sobra de tela vira a "margem" dos controles: em retrato, um deck
-   inferior para joystick + ATACAR; em paisagem, as colunas laterais.
-   Assim os controles nunca tapam o cenario. */
-const stageEl=$('#stage'),safeEl=$('#safe'),deckEl=$('#deck');
+/* ====== LAYOUT: PALCO = TELE INTEIRA ======
+   O palco (menus, selecao, fundo) ocupa 100% da tela em qualquer
+   orientacao. O jogo 240x320 fica centrado e ampliado ao maximo, e as
+   faixas que sobram viram a "moldura" dos controles: rodape no retrato
+   (zona natural do polegar) e colunas laterais na paisagem — os
+   controles nunca tapam o cenario. */
+const stageEl=$('#stage'),safeEl=$('#safe');
 function rs(){
   const vw=innerWidth,vh=innerHeight,dpr=window.devicePixelRatio||1;
   const k=Math.min(vw/W,vh/H); /* escala maxima que cabe — SEM arredondar p/ baixo */
@@ -2185,30 +2226,26 @@ function rs(){
   if(Math.abs(nrs-RS)>.02){RS=nrs;cv.width=Math.round(W*RS);cv.height=Math.round(H*RS);g.imageSmoothingEnabled=false}
   const sw=W*k,sh=H*k,cs=getComputedStyle(safeEl),
         S={t:parseFloat(cs.paddingTop)||0,b:parseFloat(cs.paddingBottom)||0,l:parseFloat(cs.paddingLeft)||0,r:parseFloat(cs.paddingRight)||0},
-        port=vh>=vw,D=clamp(Math.min(vw,vh)*.22,84,150); /* diametro do botao ATACAR */
+        D=clamp(Math.min(vw,vh)*.22,84,150); /* diametro do botao ATACAR */
   joyR=clamp(Math.min(vw,vh)*.14,44,68);joyKD=joyR*.92;
-  /* palco do jogo (area 240x320 ampliada ao maximo) */
-  const bandX=(vw-sw)/2,availB=vh-sh-S.t-S.b; /* sobra vertical real (fora dos insets) */
-  let deck=0;
-  if(port&&availB>=D+30)deck=Math.min(availB,D+56);
-  const sx=(vw-sw)/2,sy=S.t+((vh-S.b-deck-S.t)-sh)/2;
-  stageEl.style.left=sx+'px';stageEl.style.top=sy+'px';
-  stageEl.style.width=sw+'px';stageEl.style.height=sh+'px';
+  /* palco = tela inteira; canvas do jogo centrado dentro dele */
+  stageEl.style.left=stageEl.style.top='0px';
+  stageEl.style.width=vw+'px';stageEl.style.height=vh+'px';
   stageEl.style.fontSize=(k*7)+'px';
-  /* controles: deck dedicado (retrato) · margens laterais (paisagem) ·
+  const sx=(vw-sw)/2,sy=S.t+Math.max(0,vh-S.t-S.b-sh)*.35; /* 35% da sobra em cima, 65% embaixo (zona do polegar) */
+  cv.style.left=sx+'px';cv.style.top=sy+'px';
+  cv.style.width=sw+'px';cv.style.height=sh+'px';
+  /* controles: rodape (retrato) · colunas laterais (paisagem) ·
      ou sobrepostos aos cantos quando a tela e quase do mesmo aspecto */
+  const bandX=(vw-S.l-S.r-sw)/2,bandY=(vh-S.t-S.b-sh)/2;
   let jx,jy,fx,fy;
-  if(port&&deck>0){ /* retrato: deck inferior dedicado (posicao natural do polegar) */
-    deckEl.classList.add('on');
-    deckEl.style.height=deck+'px';
+  if(bandY>=D*.5){ /* retrato: rodape = posicao natural do polegar */
     jx=S.l+D/2+22;fx=vw-S.r-D/2-22;
     jy=fy=vh-S.b-D/2-10;
-  }else if(!port&&bandX>=D*.62+14){ /* paisagem: colunas laterais */
-    deckEl.classList.remove('on');
+  }else if(bandX>=D*.62+14){ /* paisagem: colunas laterais */
     jx=S.l+Math.max(bandX*.5,D*.5+10);fx=vw-S.r-Math.max(bandX*.5,D*.5+10);
     jy=fy=vh-S.b-D/2-20;
   }else{ /* tela com aspecto parecido com o jogo: controles nos cantos */
-    deckEl.classList.remove('on');
     jx=sx+D*.75+6;fx=sx+sw-D*.75-6;
     jy=fy=sy+sh-D*.75-6;
   }
@@ -2218,6 +2255,10 @@ function rs(){
   joyRing.style.left=joyRing.style.top=(-joyR)+'px';
   joyKnob.style.width=joyKnob.style.height=joyKD+'px';
   joyKnob.style.left=joyKnob.style.top=(-joyKD/2)+'px';
+  const bw=Math.max(3,Math.round(D*.045)); /* anel amarelo estilo referencia: espessura proporcional */
+  fireBtn.style.borderWidth=bw+'px';
+  joyRing.style.borderWidth=bw+'px';
+  joyKnob.style.borderWidth=Math.max(3,Math.round(bw*.8))+'px';
   REST={x:jx,y:jy};
   if(!(tp&&tp.on))joyRest();
   /* pausa: cantinho sup. direito do jogo (sobre as barrinhas ja desenhadas) */
@@ -2228,7 +2269,8 @@ function rs(){
 let rsQ=false;
 const qrs=()=>{if(!rsQ){rsQ=true;requestAnimationFrame(()=>{rsQ=false;rs()})}};
 addEventListener('resize',qrs);
-addEventListener('orientationchange',()=>{qrs();setTimeout(qrs,150)});
+addEventListener('orientationchange',()=>{[0,150,400,800].forEach(t=>setTimeout(qrs,t))}); /* browsers demoram a atualizar innerWidth/innerHeight */
+try{matchMedia('(orientation: landscape)').addEventListener('change',()=>qrs())}catch(e){}
 if(window.visualViewport)visualViewport.addEventListener('resize',qrs);
 /* ====== LOOP ====== */
 let raf=0,last=0;
