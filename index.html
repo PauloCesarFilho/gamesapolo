@@ -206,7 +206,7 @@
             </div>
         </section>
 
-        <!-- GRADE DE CARTUCHOS (7 JOGOS ATIVOS + 6 SLOTS "EM BREVE" DE RESERVA) -->
+        <!-- GRADE DE CARTUCHOS (8 JOGOS ATIVOS + 5 SLOTS "EM BREVE" DE RESERVA) -->
         <section id="games-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
 
             <!-- =============================================================== -->
@@ -422,7 +422,36 @@
             </article>
 
             <!-- =============================================================== -->
-            <!-- CARTUCHOS #08 A #13: EM BREVE (SLOTS RESERVA)                   -->
+            <!-- CARTUCHO 08: TINY GAIN GROUND                                  -->
+            <!-- =============================================================== -->
+            <article data-index="7" class="game-card snes-card rounded flex flex-col justify-between p-4 cursor-pointer">
+                <div>
+                    <div class="flex items-center justify-between gap-2 mb-3 pb-2 border-b-2 border-slate-800">
+                        <div class="cartridge-grip w-10 h-4 border border-slate-700"></div>
+                        <span class="text-[7px] bg-sky-500/20 text-sky-300 border border-sky-400/50 px-2 py-0.5">
+                            CARTUCHO #08
+                        </span>
+                        <div class="cartridge-grip w-10 h-4 border border-slate-700"></div>
+                    </div>
+
+                    <div class="relative w-full aspect-[16/10] bg-[#080710] border-2 border-slate-600 mb-3 overflow-hidden flex items-center justify-center">
+                        <img id="preview-game-8" alt="Tiny Gain Ground" width="635" height="834" loading="lazy" class="w-full h-full object-contain pixel-canvas" src="./assets/tiny-gain-ground-cover.png">
+                    </div>
+
+                    <h2 id="title-game-8" class="text-xs sm:text-sm text-yellow-300 leading-snug mb-2">
+                        TINY GAIN GROUND
+                    </h2>
+                </div>
+
+                <div class="flex flex-col gap-2 pt-2 border-t border-slate-800">
+                    <button data-action="runner" data-game="gainground" class="snes-btn snes-btn-green w-full py-3 text-[9px]">
+                        ▶ JOGAR AGORA
+                    </button>
+                </div>
+            </article>
+
+            <!-- =============================================================== -->
+            <!-- CARTUCHOS #09 A #13: EM BREVE (SLOTS RESERVA)                   -->
             <!-- Sao criados pelo script (veja SOON_SLOTS la embaixo).           -->
             <!-- Para colocar um jogo novo: copie um cartucho acima, use o proximo -->
             <!-- numero livre e TIRE esse numero de SOON_SLOTS.                  -->
@@ -470,7 +499,9 @@
                 ├── 📁 <strong class="text-lime-300">bug-panic</strong> └ 📄 index.html <span class="text-slate-400">(4º jogo)</span><br>
                 ├── 📁 <strong class="text-green-400">tinyghoul</strong> └ 📄 index.html <span class="text-slate-400">(5º jogo)</span><br>
                 ├── 📁 <strong class="text-teal-300">cozy-river-raid</strong> └ 📄 index.html <span class="text-slate-400">(6º jogo)</span><br>
-                └── 📁 <strong class="text-emerald-300">cozy-crowd-march</strong> └ 📄 index.html <span class="text-slate-400">(7º jogo)</span>
+                ├── 📁 <strong class="text-emerald-300">cozy-crowd-march</strong> └ 📄 index.html <span class="text-slate-400">(7º jogo)</span><br>
+                ├── 📁 <strong class="text-amber-300">gainground</strong> └ 📄 index.html <span class="text-slate-400">(8º jogo)</span><br>
+                └── 📁 <strong class="text-sky-300">assets</strong> └ 📄 tiny-gain-ground-cover.png <span class="text-slate-400">(capa do cartucho 08)</span>
             </div>
 
             <div class="flex flex-col sm:flex-row gap-2">
@@ -523,12 +554,16 @@
                 titulo: 'COZY CROWD MARCH',
                 url: './cozy-crowd-march/index.html',
                 alt: ['./crowdmarch/index.html', './cozy-crowd-march.html', './cozycrowdmarch/index.html']
+            },
+            gainground: {
+                titulo: 'TINY GAIN GROUND',
+                url: './gainground/index.html'
             }
         };
 
         // Numeros dos cartuchos "EM BREVE" (slots reservados). Quando um slot virar jogo,
         // crie o cartucho no HTML (copie um dos de cima) e remova o numero daqui.
-        const SOON_SLOTS = [8, 9, 10, 11, 12, 13];
+        const SOON_SLOTS = [9, 10, 11, 12, 13];
         (function buildSoonCards() {
             const grid = document.getElementById('games-grid');
             SOON_SLOTS.forEach((num, k) => {
@@ -563,6 +598,7 @@
         document.getElementById('title-game-5').textContent = CONFIG_JOGOS.ghoul.titulo;
         document.getElementById('title-game-6').textContent = CONFIG_JOGOS.riverraid.titulo;
         document.getElementById('title-game-7').textContent = CONFIG_JOGOS.crowdmarch.titulo;
+        document.getElementById('title-game-8').textContent = CONFIG_JOGOS.gainground.titulo;
 
         /**
          * ============================================================================
